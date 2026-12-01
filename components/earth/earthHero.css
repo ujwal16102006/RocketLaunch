@@ -1,0 +1,77 @@
+@keyframes earthWordReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes earthFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes earthFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes earthScrollPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(5px);
+  }
+}
+
+.earth-word-reveal {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 108%, 0);
+  animation: earthWordReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.earth-fade-up {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  animation: earthFadeUp 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.earth-fade-in {
+  opacity: 0;
+  animation: earthFadeIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.earth-scroll-cue {
+  animation: earthScrollPulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earth-word-reveal,
+  .earth-fade-up,
+  .earth-fade-in,
+  .earth-scroll-cue {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+}

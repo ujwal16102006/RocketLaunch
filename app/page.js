@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar.js";
 import { Footer } from "@/components/layout/Footer.js";
+import { EarthHero } from "@/components/earth/EarthHero.js";
 import { CinematicHero } from "@/components/hero/CinematicHero.js";
 import { LaunchCountdown } from "@/components/countdown/LaunchCountdown.js";
 import { MissionCard } from "@/components/missions/MissionCard.js";
@@ -71,6 +72,9 @@ export default function HomePage() {
       <Navbar nextLaunch={nextLaunch} />
 
       <main id="main-content" className="flex-1">
+        {/* 0. Cinematic 3D Earth Hero */}
+        <EarthHero />
+
         {/* 1. Full Cinematic Rocket Ascent Scroll Hero */}
         <CinematicHero />
 
