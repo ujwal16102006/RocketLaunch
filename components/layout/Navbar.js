@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Rocket, Sparkles, Menu, X, Clock } from "lucide-react";
 import { useCountdown } from "@/hooks/useCountdown.js";
-import { padZero } from "@/utils/dateUtils.js";
+import { useTimezone } from "@/hooks/useTimezone.js";
+import { TimezoneToggle } from "@/components/ui/TimezoneToggle.js";
+import { padZero, formatDateTimeByTimezone } from "@/utils/dateUtils.js";
 
 export function Navbar({ nextLaunch = null }) {
   const pathname = usePathname();
@@ -35,6 +37,7 @@ export function Navbar({ nextLaunch = null }) {
 
   const activeLaunch = nextLaunch || internalNextLaunch;
   const countdown = useCountdown(activeLaunch?.net);
+  const { timezone, isIst } = useTimezone();
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -151,22 +154,41 @@ export function Navbar({ nextLaunch = null }) {
             })}
           </nav>
 
-          {/* Right Status Badge with Live Next Launch Countdown */}
-          <div className="hidden lg:flex items-center gap-3">
+          {/* Right Status Badge with Live Next Launch Countdown & IST/UTC Toggle */}
+          <div className="hidden lg:flex items-center gap-2.5">
+            <TimezoneToggle compact />
             {activeLaunch ? (
               <Link
                 href="/launches"
-                className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#101C2D]/90 border border-[#65F6FF]/35 text-xs text-[#F3F7FC] hover:border-[#65F6FF] hover:shadow-[0_0_15px_rgba(101,246,255,0.25)] transition-all duration-200"
+                title={activeLaunch?.net ? `Scheduled: ${formatDateTimeByTimezone(activeLaunch.net, timezone)}` : undefined}
+                className={`flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#101C2D]/90 border text-xs text-[#F3F7FC] transition-all duration-200 ${
+                  isIst
+                    ? "border-[#FFB45C]/40 hover:border-[#FFB45C] hover:shadow-[0_0_15px_rgba(255,180,92,0.25)]"
+                    : "border-[#65F6FF]/35 hover:border-[#65F6FF] hover:shadow-[0_0_15px_rgba(101,246,255,0.25)]"
+                }`}
               >
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#65F6FF] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#65F6FF]"></span>
+                  <span
+                    className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                      isIst ? "bg-[#FFB45C]" : "bg-[#65F6FF]"
+                    }`}
+                  ></span>
+                  <span
+                    className={`relative inline-flex rounded-full h-2 w-2 ${
+                      isIst ? "bg-[#FFB45C]" : "bg-[#65F6FF]"
+                    }`}
+                  ></span>
                 </span>
-                <Clock className="w-3.5 h-3.5 text-[#65F6FF]" />
-                <span className="font-mono text-[11px] text-[#65F6FF] font-semibold" suppressHydrationWarning>
+                <Clock className={`w-3.5 h-3.5 ${isIst ? "text-[#FFB45C]" : "text-[#65F6FF]"}`} />
+                <span
+                  className={`font-mono text-[11px] font-semibold ${
+                    isIst ? "text-[#FFB45C]" : "text-[#65F6FF]"
+                  }`}
+                  suppressHydrationWarning
+                >
                   {countdown.isPast
-                    ? "T+ ACTIVE"
-                    : `T- ${padZero(countdown.days)}d ${padZero(countdown.hours)}h ${padZero(countdown.minutes)}m ${padZero(countdown.seconds)}s`}
+                    ? `T+ ACTIVE (${timezone})`
+                    : `T- ${padZero(countdown.days)}d ${padZero(countdown.hours)}h ${padZero(countdown.minutes)}m ${padZero(countdown.seconds)}s • ${timezone}`}
                 </span>
                 <span className="text-[#9AA9BD] text-[10px] hidden xl:inline">
                   • {activeLaunch?.rocket?.name || activeLaunch?.name || "Next Flight"}
@@ -175,18 +197,21 @@ export function Navbar({ nextLaunch = null }) {
             ) : (
               <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#101C2D] border border-[rgba(180,210,235,0.15)] text-xs text-[#9AA9BD]">
                 <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                <span>Telemetry Synchronized</span>
+                <span>Telemetry Synchronized ({timezone})</span>
               </div>
             )}
           </div>
 
           {/* Mobile Menu Hamburger */}
-          <div className="flex md:hidden">
+          <div className="flex lg:hidden items-center gap-2">
+            <div className="hidden sm:flex">
+              <TimezoneToggle compact />
+            </div>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="p-2 rounded-lg bg-[#101C2D] border border-[rgba(180,210,235,0.15)] text-[#F3F7FC] hover:text-[#65F6FF] focus:outline-none focus:ring-2 focus:ring-[#65F6FF]"
+              className="flex md:hidden p-2 rounded-lg bg-[#101C2D] border border-[rgba(180,210,235,0.15)] text-[#F3F7FC] hover:text-[#65F6FF] focus:outline-none focus:ring-2 focus:ring-[#65F6FF]"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -197,6 +222,10 @@ export function Navbar({ nextLaunch = null }) {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden glass-panel-elevated border-b border-[rgba(180,210,235,0.15)] px-6 pt-4 pb-6 space-y-3 animate-in fade-in slide-in-from-top-4 duration-200">
+          <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-[#090F1B] border border-[rgba(101,246,255,0.18)]">
+            <span className="text-xs font-mono text-[#9AA9BD]">Timezone</span>
+            <TimezoneToggle compact />
+          </div>
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (

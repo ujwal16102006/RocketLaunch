@@ -9,7 +9,9 @@ export function CountdownDigits({
   seconds = 0,
   isPast = false,
   isImminent = false,
+  timezone = "UTC",
 }) {
+  const isIst = timezone === "IST";
   const units = [
     { label: "DAYS", value: days },
     { label: "HOURS", value: hours },
@@ -25,6 +27,8 @@ export function CountdownDigits({
           className={`glass-panel rounded-2xl p-3 sm:p-5 text-center flex flex-col justify-center items-center border transition-all duration-300 ${
             isImminent
               ? "border-[#FFB45C]/50 shadow-[0_0_20px_rgba(255,180,92,0.2)]"
+              : isIst
+              ? "border-[#FFB45C]/25 hover:border-[#FFB45C]/55 shadow-[0_0_16px_rgba(255,180,92,0.08)]"
               : "border-[rgba(180,210,235,0.15)] hover:border-[#65F6FF]/40"
           }`}
         >
@@ -33,7 +37,7 @@ export function CountdownDigits({
             className={`font-mono-numbers text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight ${
               isPast
                 ? "text-[#9AA9BD]"
-                : isImminent
+                : isImminent || isIst
                 ? "text-[#FFB45C] amber-glow"
                 : "text-[#65F6FF] cyan-glow"
             }`}

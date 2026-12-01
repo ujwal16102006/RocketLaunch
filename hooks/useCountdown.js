@@ -2,20 +2,26 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { calculateCountdown } from "@/utils/dateUtils.js";
+import { useTimezone } from "@/hooks/useTimezone.js";
 
 /**
  * Custom React hook for live mission countdown with zero-drift tab wake synchronization.
+ * Adjusts T-minus countdown display according to the selected timezone ("UTC" | "IST").
  *
  * @param {string|Date|null} targetTime - Scheduled launch timestamp (ISO or Date)
  * @returns {object} Live countdown status
  */
 export function useCountdown(targetTime) {
+  const { timezone } = useTimezone();
   const [mounted, setMounted] = useState(false);
-  const [countdown, setCountdown] = useState(() => calculateCountdown(targetTime));
+  const [now, setNow] = useState(() => Date.now());
+  const [countdown, setCountdown] = useState(() => calculateCountdown(targetTime, Date.now(), "UTC"));
 
   const update = useCallback(() => {
-    setCountdown(calculateCountdown(targetTime));
-  }, [targetTime]);
+    const currentNow = Date.now();
+    setNow(currentNow);
+    setCountdown(calculateCountdown(targetTime, currentNow, timezone));
+  }, [targetTime, timezone]);
 
   useEffect(() => {
     setMounted(true);
@@ -39,8 +45,10 @@ export function useCountdown(targetTime) {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [targetTime, update]);
+  }, [targetTime, timezone, update]);
 
-  return { ...countdown, mounted };
+  const activeCountdown = mounted ? calculateCountdown(targetTime, now, timezone) : countdown;
+
+  return { ...activeCountdown, mounted, now };
 }
 

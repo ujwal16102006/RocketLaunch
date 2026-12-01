@@ -11,7 +11,9 @@ import {
 } from "@/utils/dateUtils.js";
 import { getSingleLaunchImage } from "@/utils/rocketImageResolver.js";
 import { useCountdown } from "@/hooks/useCountdown.js";
+import { useTimezone } from "@/hooks/useTimezone.js";
 import { useFavorites } from "@/hooks/useFavorites.js";
+import { TimezoneToggle } from "@/components/ui/TimezoneToggle.js";
 import { Badge } from "@/components/ui/Badge.js";
 import {
   Rocket,
@@ -35,6 +37,7 @@ export function MissionCard({ launch, onSelectLaunch = null, onAskAi = null }) {
   const [cardImage, setCardImage] = useState(targetImage);
   const [imageError, setImageError] = useState(false);
   const countdown = useCountdown(launch?.net);
+  const { timezone, isIst } = useTimezone();
 
   useEffect(() => {
     const nextImg = launch?.distinctImage || launch?.image || getSingleLaunchImage(launch);
@@ -149,14 +152,30 @@ export function MissionCard({ launch, onSelectLaunch = null, onAskAi = null }) {
           </p>
 
           {/* Live Mission Ticker / Real-time Countdown */}
-          <div className="mb-3.5 p-2.5 rounded-xl bg-[#090F1B] border border-[#65F6FF]/20 shadow-inner">
+          <div
+            className={`mb-3.5 p-2.5 rounded-xl bg-[#090F1B] border shadow-inner transition-colors duration-200 ${
+              isIst ? "border-[#FFB45C]/30" : "border-[#65F6FF]/20"
+            }`}
+          >
             <div className="flex items-center justify-between mb-1.5 text-[10px] font-mono">
-              <span className="flex items-center gap-1.5 text-[#65F6FF] font-semibold">
-                <span className={`w-1.5 h-1.5 rounded-full ${countdown.isPast ? "bg-[#FFB45C]" : "bg-[#65F6FF] animate-ping"}`} />
-                {countdown.isPast ? "MISSION ELAPSED" : "T-MINUS COUNTDOWN"}
+              <span
+                className={`flex items-center gap-1.5 font-semibold ${
+                  isIst ? "text-[#FFB45C]" : "text-[#65F6FF]"
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    countdown.isPast
+                      ? "bg-[#FFB45C]"
+                      : isIst
+                      ? "bg-[#FFB45C] animate-ping"
+                      : "bg-[#65F6FF] animate-ping"
+                  }`}
+                />
+                {countdown.isPast ? `MISSION ELAPSED (${timezone})` : `T-MINUS COUNTDOWN (${timezone})`}
               </span>
               <span className="text-[10px] text-[#9AA9BD] flex items-center gap-1">
-                <Clock className="w-3 h-3 text-[#65F6FF]" />
+                <Clock className={`w-3 h-3 ${isIst ? "text-[#FFB45C]" : "text-[#65F6FF]"}`} />
                 LIVE
               </span>
             </div>
@@ -168,48 +187,97 @@ export function MissionCard({ launch, onSelectLaunch = null, onAskAi = null }) {
               </div>
             ) : (
               <div className="grid grid-cols-4 gap-1 text-center font-mono">
-                <div className="bg-[#101C2D] py-1 rounded border border-[rgba(101,246,255,0.15)]">
+                <div
+                  className={`bg-[#101C2D] py-1 rounded border ${
+                    isIst ? "border-[#FFB45C]/20" : "border-[rgba(101,246,255,0.15)]"
+                  }`}
+                >
                   <div className="text-sm font-bold text-[#F3F7FC] tabular-nums" suppressHydrationWarning>{padZero(countdown.days)}</div>
                   <div className="text-[9px] text-[#9AA9BD] uppercase font-sans">Days</div>
                 </div>
-                <div className="bg-[#101C2D] py-1 rounded border border-[rgba(101,246,255,0.15)]">
+                <div
+                  className={`bg-[#101C2D] py-1 rounded border ${
+                    isIst ? "border-[#FFB45C]/20" : "border-[rgba(101,246,255,0.15)]"
+                  }`}
+                >
                   <div className="text-sm font-bold text-[#F3F7FC] tabular-nums" suppressHydrationWarning>{padZero(countdown.hours)}</div>
                   <div className="text-[9px] text-[#9AA9BD] uppercase font-sans">Hrs</div>
                 </div>
-                <div className="bg-[#101C2D] py-1 rounded border border-[rgba(101,246,255,0.15)]">
-                  <div className="text-sm font-bold text-[#65F6FF] tabular-nums" suppressHydrationWarning>{padZero(countdown.minutes)}</div>
+                <div
+                  className={`bg-[#101C2D] py-1 rounded border ${
+                    isIst ? "border-[#FFB45C]/25" : "border-[rgba(101,246,255,0.15)]"
+                  }`}
+                >
+                  <div
+                    className={`text-sm font-bold tabular-nums ${
+                      isIst ? "text-[#FFB45C]" : "text-[#65F6FF]"
+                    }`}
+                    suppressHydrationWarning
+                  >
+                    {padZero(countdown.minutes)}
+                  </div>
                   <div className="text-[9px] text-[#9AA9BD] uppercase font-sans">Mins</div>
                 </div>
-                <div className="bg-[#101C2D] py-1 rounded border border-[#65F6FF]/35 shadow-[0_0_8px_rgba(101,246,255,0.25)]">
-                  <div className="text-sm font-bold text-[#65F6FF] tabular-nums animate-pulse" suppressHydrationWarning>{padZero(countdown.seconds)}</div>
-                  <div className="text-[9px] text-[#65F6FF] uppercase font-sans">Secs</div>
+                <div
+                  className={`bg-[#101C2D] py-1 rounded border ${
+                    isIst
+                      ? "border-[#FFB45C]/45 shadow-[0_0_8px_rgba(255,180,92,0.25)]"
+                      : "border-[#65F6FF]/35 shadow-[0_0_8px_rgba(101,246,255,0.25)]"
+                  }`}
+                >
+                  <div
+                    className={`text-sm font-bold tabular-nums animate-pulse ${
+                      isIst ? "text-[#FFB45C]" : "text-[#65F6FF]"
+                    }`}
+                    suppressHydrationWarning
+                  >
+                    {padZero(countdown.seconds)}
+                  </div>
+                  <div
+                    className={`text-[9px] uppercase font-sans ${
+                      isIst ? "text-[#FFB45C]" : "text-[#65F6FF]"
+                    }`}
+                  >
+                    Secs
+                  </div>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Dual Timezone Module: UTC + IST (Indian Standard Time) */}
-          <div className="mb-3.5 p-2.5 rounded-xl bg-[#0D1424] border border-[rgba(180,210,235,0.12)] space-y-1.5">
-            {/* UTC Time */}
-            <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-[#9AA9BD] flex items-center gap-1.5">
-                <Globe className="w-3 h-3 text-[#65F6FF]" />
-                <span className="font-semibold text-[#65F6FF]">UTC</span>
-              </span>
-              <span className="text-[#F3F7FC] font-medium" suppressHydrationWarning>
-                {formatUtcDateTime(launch.net)}
-              </span>
+          {/* Selected Timezone Display + Quick Toggle (UTC / IST) */}
+          <div
+            className={`mb-3.5 p-2.5 rounded-xl bg-[#0D1424] border space-y-1.5 ${
+              isIst ? "border-[#FFB45C]/25" : "border-[rgba(180,210,235,0.12)]"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+              {isIst ? (
+                <>
+                  <span className="text-[#FFB45C] flex items-center gap-1.5 font-semibold">
+                    <span className="text-xs">🇮🇳</span>
+                    <span>IST</span>
+                  </span>
+                  <span className="text-[#FFB45C] font-semibold truncate" suppressHydrationWarning>
+                    {formatIstDateTime(launch.net)}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[#9AA9BD] flex items-center gap-1.5">
+                    <Globe className="w-3 h-3 text-[#65F6FF]" />
+                    <span className="font-semibold text-[#65F6FF]">UTC</span>
+                  </span>
+                  <span className="text-[#F3F7FC] font-medium truncate" suppressHydrationWarning>
+                    {formatUtcDateTime(launch.net)}
+                  </span>
+                </>
+              )}
             </div>
 
-            {/* Indian Standard Time (IST) */}
-            <div className="flex items-center justify-between text-[11px] font-mono border-t border-[rgba(180,210,235,0.08)] pt-1.5">
-              <span className="text-[#FFB45C] flex items-center gap-1.5 font-semibold">
-                <span className="text-xs">🇮🇳</span>
-                <span>IST</span>
-              </span>
-              <span className="text-[#FFB45C] font-semibold" suppressHydrationWarning>
-                {formatIstDateTime(launch.net)}
-              </span>
+            <div className="flex items-center justify-between pt-1 border-t border-[rgba(180,210,235,0.08)]">
+              <span className="text-[10px] font-mono text-[#9AA9BD]">Timezone</span>
+              <TimezoneToggle compact />
             </div>
           </div>
 

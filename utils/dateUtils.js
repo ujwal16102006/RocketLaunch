@@ -6,15 +6,18 @@ export function padZero(num, size = 2) {
   return s.padStart(size, "0");
 }
 
+const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
+
 /**
  * Calculates countdown parameters from a target ISO/UTC timestamp.
  * Prevents negative countdown numbers and handles invalid inputs gracefully.
  *
  * @param {string|number|Date} targetTime - Scheduled launch timestamp
  * @param {number} [now=Date.now()] - Current epoch millisecond
+ * @param {"UTC"|"IST"} [timezone="UTC"] - Selected display timezone
  * @returns {object} Calculated countdown state
  */
-export function calculateCountdown(targetTime, now = Date.now()) {
+export function calculateCountdown(targetTime, now = Date.now(), timezone = "UTC") {
   if (!targetTime) {
     return {
       isValid: false,
@@ -48,7 +51,8 @@ export function calculateCountdown(targetTime, now = Date.now()) {
     };
   }
 
-  const diffMs = targetEpoch - now;
+  const offsetMs = timezone === "IST" ? IST_OFFSET_MS : 0;
+  const diffMs = targetEpoch + offsetMs - now;
 
   if (diffMs <= 0) {
     return {
@@ -193,6 +197,45 @@ export function formatIstDateTime(isoString) {
     );
   } catch {
     return "TBD";
+  }
+}
+
+/**
+ * Formats ISO timestamp for the selected timezone ("IST" or "UTC").
+ */
+export function formatDateTimeByTimezone(isoString, timezone = "UTC") {
+  return timezone === "IST" ? formatIstDateTime(isoString) : formatUtcDateTime(isoString);
+}
+
+/**
+ * Formats current live clock string for the selected timezone ("IST" or "UTC").
+ */
+export function formatTimezoneClock(timezone = "UTC", now = Date.now()) {
+  try {
+    const d = new Date(now);
+    if (isNaN(d.getTime())) return "--:--:--";
+    if (timezone === "IST") {
+      return (
+        d.toLocaleTimeString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        }) + " IST"
+      );
+    }
+    return (
+      d.toLocaleTimeString("en-US", {
+        timeZone: "UTC",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }) + " UTC"
+    );
+  } catch {
+    return "--:--:--";
   }
 }
 

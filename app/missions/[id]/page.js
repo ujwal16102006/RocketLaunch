@@ -8,12 +8,17 @@ import { Badge } from "@/components/ui/Badge.js";
 import {
   formatUtcDateTime,
   formatIstDateTime,
+  formatTimezoneClock,
+  padZero,
   getOrbitInfo,
   getGoogleCalendarUrl,
   getSpaceportMapUrl,
 } from "@/utils/dateUtils.js";
 import { getSingleLaunchImage } from "@/utils/rocketImageResolver.js";
 import { useFavorites } from "@/hooks/useFavorites.js";
+import { useCountdown } from "@/hooks/useCountdown.js";
+import { useTimezone } from "@/hooks/useTimezone.js";
+import { TimezoneToggle } from "@/components/ui/TimezoneToggle.js";
 import {
   ArrowLeft,
   Rocket,
@@ -43,6 +48,8 @@ export default function MissionDossierPage({ params }) {
   const [briefError, setBriefError] = useState(null);
 
   const { isFavorite, toggleFavorite } = useFavorites();
+  const countdown = useCountdown(launch?.net);
+  const { timezone, isIst } = useTimezone();
 
   useEffect(() => {
     async function loadMission() {
@@ -192,27 +199,56 @@ export default function MissionDossierPage({ params }) {
             {launch.agency?.name} • {launch.agency?.countryCode || "Global Spaceflight"}
           </p>
 
-          {/* Master Dual Timezone Strip: UTC & IST */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8 p-3.5 rounded-2xl bg-[#0D1424] border border-[rgba(101,246,255,0.2)]">
-            <div className="p-3 rounded-xl bg-[#101C2D] font-mono text-xs space-y-1">
-              <span className="text-[#65F6FF] flex items-center gap-1.5 font-bold">
-                <Globe className="w-3.5 h-3.5" />
-                <span>UTC Launch Time:</span>
+          {/* Selected Timezone Master Strip (UTC or IST) */}
+          <div
+            className={`mb-8 p-4 rounded-2xl bg-[#0D1424] border space-y-3 ${
+              isIst ? "border-[#FFB45C]/30" : "border-[rgba(101,246,255,0.2)]"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span
+                className={`text-xs font-mono font-semibold ${
+                  isIst ? "text-[#FFB45C]" : "text-[#65F6FF]"
+                }`}
+              >
+                {countdown.isPast
+                  ? `MISSION ELAPSED (${timezone})`
+                  : `T- ${padZero(countdown.days)}d ${padZero(countdown.hours)}h ${padZero(countdown.minutes)}m ${padZero(countdown.seconds)}s • ${timezone}`}
               </span>
-              <div className="text-sm text-[#F3F7FC] font-semibold pl-5" suppressHydrationWarning>
-                {formatUtcDateTime(launch.net)}
-              </div>
+              <TimezoneToggle />
             </div>
 
-            <div className="p-3 rounded-xl bg-[#101C2D] font-mono text-xs border border-[#FFB45C]/25 space-y-1">
-              <span className="text-[#FFB45C] flex items-center gap-1.5 font-bold">
-                <span>🇮🇳</span>
-                <span>Indian Standard Time (IST):</span>
-              </span>
-              <div className="text-sm text-[#FFB45C] font-semibold pl-5" suppressHydrationWarning>
-                {formatIstDateTime(launch.net)}
+            {isIst ? (
+              <div className="p-3 rounded-xl bg-[#101C2D] font-mono text-xs border border-[#FFB45C]/25 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div className="space-y-1">
+                  <span className="text-[#FFB45C] flex items-center gap-1.5 font-bold">
+                    <span>🇮🇳</span>
+                    <span>Indian Standard Time (IST):</span>
+                  </span>
+                  <div className="text-sm text-[#FFB45C] font-semibold pl-5" suppressHydrationWarning>
+                    {formatIstDateTime(launch.net)}
+                  </div>
+                </div>
+                <span className="text-[11px] text-[#FFB45C]/85 pl-5 sm:pl-0" suppressHydrationWarning>
+                  Now: {countdown.mounted ? formatTimezoneClock("IST", countdown.now) : "--:--:-- IST"}
+                </span>
               </div>
-            </div>
+            ) : (
+              <div className="p-3 rounded-xl bg-[#101C2D] font-mono text-xs border border-[#65F6FF]/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div className="space-y-1">
+                  <span className="text-[#65F6FF] flex items-center gap-1.5 font-bold">
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>UTC Launch Time:</span>
+                  </span>
+                  <div className="text-sm text-[#F3F7FC] font-semibold pl-5" suppressHydrationWarning>
+                    {formatUtcDateTime(launch.net)}
+                  </div>
+                </div>
+                <span className="text-[11px] text-[#65F6FF]/85 pl-5 sm:pl-0" suppressHydrationWarning>
+                  Now: {countdown.mounted ? formatTimezoneClock("UTC", countdown.now) : "--:--:-- UTC"}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
